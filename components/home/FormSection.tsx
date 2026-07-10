@@ -1,0 +1,311 @@
+"use client";
+
+import { useState } from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { 
+  ArrowRight, 
+  CheckCircle2, 
+  Building2, 
+  Home, 
+  Waves, 
+  Car, 
+  Layers, 
+  Brush,
+  Send
+} from "lucide-react";
+
+const serviceOptions = [
+  { id: "coberturas", label: "Coberturas e Terraços", icon: Home },
+  { id: "fundacoes", label: "Fundações e Estruturas", icon: Building2 },
+  { id: "piscinas", label: "Piscinas e Reservatórios", icon: Waves },
+  { id: "pisos", label: "Pisos e Estacionamentos", icon: Car },
+  { id: "fachadas", label: "Fachadas e Paredes", icon: Layers },
+  { id: "membranas", label: "Membranas Líquidas", icon: Brush },
+];
+
+export default function FormSection() {
+  const [selectedService, setSelectedService] = useState<string>("");
+  const [formData, setFormData] = useState({
+    name: "",
+    phone: "",
+    email: "",
+    message: "",
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isSuccess, setIsSuccess] = useState(false);
+
+  const handleInputChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
+    setFormData({
+      ...formData,
+      [e.target.name]: e.target.value,
+    });
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setIsSuccess(true);
+      setFormData({ name: "", phone: "", email: "", message: "" });
+      setSelectedService("");
+    }, 1500);
+  };
+
+  return (
+    <section className="py-8 md:py-20 overflow-hidden" style={{
+      background: "linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)",
+    }}>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10 lg:gap-16 items-center">
+          
+          {/* Lado Esquerdo - Imagem e Texto (escondido no mobile, aparece no desktop) */}
+          <div className="hidden lg:block order-2 lg:order-1">
+            <div className="relative">
+              {/* Badge */}
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6" style={{
+                background: "rgba(220, 38, 38, 0.06)",
+                border: "1px solid rgba(220, 38, 38, 0.08)",
+              }}>
+                <span className="text-[10px] font-bold tracking-wider uppercase" style={{ color: "#991b1b" }}>
+                  🚀 Comece agora
+                </span>
+              </div>
+
+              <h2 className="text-3xl md:text-4xl font-bold mb-4" style={{ color: "#0f172a" }}>
+                Conte-nos o que{" "}
+                <span className="relative">
+                  <span className="relative z-10" style={{ color: "#dc2626" }}>precisa</span>
+                  <span className="absolute -bottom-1 left-0 right-0 h-1.5 rounded-full" style={{
+                    background: "rgba(220, 38, 38, 0.15)",
+                  }} />
+                </span>
+              </h2>
+
+              <p className="text-base md:text-lg text-gray-600 leading-relaxed mb-6">
+                Descreva o seu projeto e receba uma proposta personalizada. 
+                A nossa equipa técnica analisa cada pedido com atenção.
+              </p>
+
+              {/* Imagem */}
+              <div className="relative rounded-2xl overflow-hidden shadow-2xl">
+                <div className="absolute inset-0" style={{
+                  background: "linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(0,0,0,0) 100%)",
+                }} />
+                <Image
+                  src="/images/home/hero_building.png"
+                  alt="Impermeabilização"
+                  width={600}
+                  height={400}
+                  className="w-full h-[250px] md:h-[320px] object-cover"
+                />
+                <div className="absolute bottom-4 left-4 right-4 flex items-center gap-3 p-3 rounded-xl" style={{
+                  background: "rgba(0, 0, 0, 0.6)",
+                  backdropFilter: "blur(10px)",
+                }}>
+                  <div className="p-2 rounded-full" style={{
+                    background: "rgba(220, 38, 38, 0.2)",
+                  }}>
+                    <CheckCircle2 size={16} className="text-primary" />
+                  </div>
+                  <div>
+                    <p className="text-xs font-semibold text-white">+190 Projetos</p>
+                    <p className="text-[10px] text-gray-300">Clientes satisfeitos em todo o país</p>
+                  </div>
+                </div>
+              </div>
+
+              {/* Selos de confiança */}
+              <div className="flex flex-wrap items-center gap-4 mt-6">
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">⭐</span>
+                  <span className="text-sm font-medium text-gray-600">4.9/5 Avaliação</span>
+                </div>
+                <div className="w-px h-6 bg-gray-200" />
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">🏆</span>
+                  <span className="text-sm font-medium text-gray-600">Certificados</span>
+                </div>
+                <div className="w-px h-6 bg-gray-200" />
+                <div className="flex items-center gap-2">
+                  <span className="text-xl">🔒</span>
+                  <span className="text-sm font-medium text-gray-600">Dados Seguros</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Lado Direito - Formulário (visível em mobile e desktop) */}
+          <div className="order-1 lg:order-2 w-full">
+            {/* Versão mobile - texto resumido */}
+            <div className="lg:hidden mb-4">
+              <h2 className="text-2xl font-bold" style={{ color: "#0f172a" }}>
+                Conte-nos o que{" "}
+                <span style={{ color: "#dc2626" }}>precisa</span>
+              </h2>
+              <p className="text-sm text-gray-600 mt-1">
+                Preencha o formulário e receba uma proposta personalizada.
+              </p>
+            </div>
+
+            <div className="bg-white rounded-2xl shadow-2xl p-5 md:p-6 lg:p-8 border" style={{
+              borderColor: "rgba(226, 232, 240, 0.6)",
+              boxShadow: "0 20px 60px rgba(0, 0, 0, 0.06)",
+            }}>
+              <div className="mb-4 md:mb-6">
+                <h3 className="text-lg md:text-xl font-bold" style={{ color: "#0f172a" }}>
+                  Solicitar Orçamento
+                </h3>
+                <p className="text-xs md:text-sm text-gray-500 mt-0.5 md:mt-1">
+                  Preencha os campos abaixo e entraremos em contacto
+                </p>
+              </div>
+
+              <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
+                {/* Serviços - Grid de opções (mobile: 2 colunas, desktop: 2 colunas) */}
+                <div>
+                  <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1.5 md:mb-2" style={{ color: "#64748b" }}>
+                    Que serviço procura?
+                  </label>
+                  <div className="grid grid-cols-2 gap-1.5 md:gap-2">
+                    {serviceOptions.map((service) => {
+                      const Icon = service.icon;
+                      const isSelected = selectedService === service.id;
+                      return (
+                        <button
+                          key={service.id}
+                          type="button"
+                          onClick={() => setSelectedService(service.id)}
+                          className={`flex items-center gap-1.5 md:gap-2 p-2 md:p-2.5 rounded-xl border-2 text-[10px] md:text-xs font-medium transition-all duration-200 ${
+                            isSelected
+                              ? "border-primary bg-primary/5 text-primary"
+                              : "border-gray-200 hover:border-gray-300 text-gray-600"
+                          }`}
+                        >
+                          <Icon size={14} className="md:w-4 md:h-4 flex-shrink-0" />
+                          <span className="truncate text-[10px] md:text-xs">{service.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Nome */}
+                <div>
+                  <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
+                    Nome completo *
+                  </label>
+                  <input
+                    type="text"
+                    name="name"
+                    value={formData.name}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm"
+                    style={{
+                      borderColor: "#e2e8f0",
+                      background: "#f8fafc",
+                    }}
+                    placeholder="Ex: João Silva"
+                  />
+                </div>
+
+                {/* Telefone e Email - Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+                  <div>
+                    <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
+                      Telefone *
+                    </label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm"
+                      style={{
+                        borderColor: "#e2e8f0",
+                        background: "#f8fafc",
+                      }}
+                      placeholder="Ex: 912 345 678"
+                    />
+                  </div>
+                  <div>
+                    <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
+                      Email *
+                    </label>
+                    <input
+                      type="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleInputChange}
+                      required
+                      className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm"
+                      style={{
+                        borderColor: "#e2e8f0",
+                        background: "#f8fafc",
+                      }}
+                      placeholder="exemplo@email.com"
+                    />
+                  </div>
+                </div>
+
+                {/* Mensagem */}
+                <div>
+                  <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
+                    Mensagem (opcional)
+                  </label>
+                  <textarea
+                    name="message"
+                    value={formData.message}
+                    onChange={handleInputChange}
+                    rows={2}
+                    className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm resize-none"
+                    style={{
+                      borderColor: "#e2e8f0",
+                      background: "#f8fafc",
+                    }}
+                    placeholder="Descreva brevemente o seu projeto..."
+                  />
+                </div>
+
+                {/* Botão Submit */}
+                <button
+                  type="submit"
+                  disabled={isSubmitting}
+                  className="w-full bg-primary hover:bg-primary-dark text-white font-bold py-3.5 md:py-4 rounded-xl flex items-center justify-center gap-2 transition-all duration-300 hover:scale-[1.02] shadow-lg shadow-primary/20 disabled:opacity-70 disabled:cursor-not-allowed text-xs md:text-sm uppercase tracking-wider"
+                >
+                  {isSubmitting ? (
+                    "A enviar..."
+                  ) : (
+                    <>
+                      Enviar Pedido
+                      <Send size={14} className="md:w-4 md:h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                    </>
+                  )}
+                </button>
+
+                {/* Mensagem de sucesso */}
+                {isSuccess && (
+                  <div className="p-3 md:p-4 rounded-xl flex items-center gap-3" style={{
+                    background: "rgba(34, 197, 94, 0.06)",
+                    border: "1px solid rgba(34, 197, 94, 0.15)",
+                  }}>
+                    <CheckCircle2 size={18} className="md:w-5 md:h-5 text-green-500 flex-shrink-0" />
+                    <div>
+                      <p className="text-xs md:text-sm font-semibold text-green-700">Pedido enviado com sucesso!</p>
+                      <p className="text-[10px] md:text-xs text-green-600">Entraremos em contacto brevemente.</p>
+                    </div>
+                  </div>
+                )}
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

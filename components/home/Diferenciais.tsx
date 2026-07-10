@@ -9,7 +9,7 @@ const items = [
 
 export default function Diferenciais() {
   return (
-    <section className="py-16 bg-white">
+    <section className="hidden md:block py-16 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
         {items.map((item, idx) => (
           <div key={idx} className="flex flex-row gap-4 items-start p-6 rounded-lg border border-gray-100 hover:border-primary/30 transition-colors bg-card-hover">
