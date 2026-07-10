@@ -5,7 +5,7 @@ const marcas = [
   { name: "Danosa", icon: <Droplets size={32} className="text-gray-700 group-hover:text-primary transition-colors duration-300" /> },
   { name: "Mapei", icon: <ShieldCheck size={32} className="text-gray-700 group-hover:text-primary transition-colors duration-300" /> },
   { name: "Weber", icon: <Hammer size={32} className="text-gray-700 group-hover:text-primary transition-colors duration-300" /> },
-  { name: "Fibram", icon: <Wrench size={32} className="text-gray-700 group-hover:text-primary transition-colors duration-300" /> },
+  { name: "Imperalum", icon: <Wrench size={32} className="text-gray-700 group-hover:text-primary transition-colors duration-300" /> },
   { name: "Soprema", icon: <Warehouse size={32} className="text-gray-700 group-hover:text-primary transition-colors duration-300" /> },
 ];
 
@@ -23,12 +23,9 @@ export default function MarcasParceiras() {
               key={idx} 
               className="group flex flex-col items-center justify-center w-28 h-28 md:w-32 md:h-32 rounded-2xl bg-white/80 backdrop-blur-sm border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-2 hover:border-primary/30 transition-all duration-300"
             >
-              {/* Ícone centralizado */}
               <div className="bg-gray-50 group-hover:bg-primary/10 p-4 rounded-full transition-colors duration-300 mb-2">
                 {item.icon}
               </div>
-              
-              {/* Texto abaixo do ícone */}
               <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider group-hover:text-primary transition-colors duration-300">
                 {item.name}
               </span>
