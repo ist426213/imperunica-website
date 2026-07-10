@@ -8,32 +8,32 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-20">
           
-          {/* Logo - Aproximado e com preto suavizado */}
-          <Link href="/" className="flex-shrink-0 flex items-center gap-1">
-            {/* Ícone grande */}
-            <Image 
-              src="/images/logo.png" 
-              alt="Logo Imperunica" 
-              width={64} 
-              height={64} 
-              className="w-16 h-16 object-contain" 
-            />
+          {/* Logo - versão melhorada e mais moderna */}
+          <Link href="/" className="flex-shrink-0 flex items-center gap-3 group">
+            <div className="relative">
+              <Image 
+                src="/images/logo.png" 
+                alt="Imperunica" 
+                width={48} 
+                height={48} 
+                className="w-13 h-13 object-contain transition-transform duration-300 group-hover:scale-105" 
+              />
+            </div>
             
-            {/* Texto empilhado */}
-            <div className="flex flex-col justify-center leading-none">
-              <span className="text-[10px] text-gray-500 font-bold tracking-[0.2em] uppercase mb-0.5">
+            <div className="flex flex-col leading-none">
+              <span className="text-[10px] text-gray-400 font-medium tracking-[0.2em] uppercase mb-0.5">
                 Desde 2009
               </span>
-              <span className="text-2xl font-black text-gray-900 tracking-tight uppercase leading-none">
+              <span className="text-2xl font-extrabold text-gray-900 tracking-[-0.02em] uppercase leading-none">
                 Imperunica
               </span>
-              <span className="text-[9px] text-gray-500 font-bold tracking-[0.15em] uppercase mt-0.5 whitespace-nowrap">
+              <span className="text-[8px] text-gray-400 font-medium tracking-[0.25em] uppercase mt-0.5 whitespace-nowrap">
                 Engenharia em Proteção de Coberturas
               </span>
             </div>
           </Link>
 
-          {/* Links Desktop - Metidos os caminhos reais */}
+          {/* Links Desktop - mantidos */}
           <div className="hidden md:flex items-center space-x-8 text-sm font-medium text-gray-800">
             <Link href="/sobre" className="hover:text-primary transition">SOBRE NÓS</Link>
             <Link href="/servicos" className="hover:text-primary transition">SERVIÇOS</Link>
@@ -41,14 +41,14 @@ export default function Navbar() {
             <Link href="/contactos" className="hover:text-primary transition">CONTACTOS</Link>
           </div>
 
-          {/* CTA Desktop - Metido o caminho real */}
+          {/* CTA Desktop - mantido */}
           <div className="hidden md:flex items-center">
             <Link href="/contactos" className="bg-primary hover:bg-primary-dark text-white text-xs font-bold px-6 py-3 rounded shadow-lg flex items-center gap-2 uppercase tracking-wider transition-all transform hover:-translate-y-0.5">
               <FileText size={16} /> Pedir Orçamento <ArrowRight size={16} className="ml-1" />
             </Link>
           </div>
 
-          {/* Mobile Menu Button */}
+          {/* Mobile Menu Button - mantido */}
           <div className="flex md:hidden">
             <button className="text-gray-600 hover:text-primary focus:outline-none text-2xl">
               <Menu size={24} />

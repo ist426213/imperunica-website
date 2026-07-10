@@ -30,7 +30,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Col 2 */}
+          {/* Col 2 - Navegação */}
           <div>
             <h4 className="font-bold text-sm tracking-wider mb-4 text-primary">NAVEGAÇÃO</h4>
             <ul className="space-y-2 text-sm text-gray-400">
@@ -42,7 +42,7 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 3 */}
+          {/* Col 3 - Serviços */}
           <div>
             <h4 className="font-bold text-sm tracking-wider mb-4 text-primary">SERVIÇOS</h4>
             <ul className="space-y-2 text-sm text-gray-400">
@@ -54,19 +54,38 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 4 */}
+          {/* Col 4 - Contactos (ATUALIZADO) */}
           <div>
             <h4 className="font-bold text-sm tracking-wider mb-4 text-primary">CONTACTOS</h4>
             <ul className="space-y-3 text-sm text-gray-400">
-              <li className="flex items-start gap-3"><MapPin size={18} className="text-primary mt-1 flex-shrink-0" /> Rua Industrial da Obra, 47<br/>1000-001, Portugal</li>
-              <li className="flex items-center gap-3"><Phone size={18} className="text-primary flex-shrink-0" /> +351 234 789 123</li>
-              <li className="flex items-center gap-3"><Mail size={18} className="text-primary flex-shrink-0" /> geral@imperunica.pt</li>
-              <li className="flex items-center gap-3"><Clock size={18} className="text-primary flex-shrink-0" /> Seg - Sex: 08:00 - 18:00</li>
+              <li className="flex items-start gap-3">
+                <MapPin size={18} className="text-primary mt-1 flex-shrink-0" />
+                <span>
+                  Rua Alzira Beatriz Pacheco, nº 17-A<br />
+                  2620-069 Póvoa de Santo Adrião
+                </span>
+              </li>
+              <li className="flex items-center gap-3">
+                <Phone size={18} className="text-primary flex-shrink-0" />
+                <div className="flex flex-col">
+                  <a href="tel:+351961911224" className="hover:text-white transition">+351 961 911 224</a>
+                  <a href="tel:+351966452965" className="hover:text-white transition">+351 966 452 965</a>
+                  <a href="tel:+351963840394" className="hover:text-white transition">+351 963 840 394</a>
+                </div>
+              </li>
+              <li className="flex items-center gap-3">
+                <Mail size={18} className="text-primary flex-shrink-0" />
+                <a href="mailto:info@imperunica.pt" className="hover:text-white transition">info@imperunica.pt</a>
+              </li>
+              <li className="flex items-center gap-3">
+                <Clock size={18} className="text-primary flex-shrink-0" />
+                Seg - Sex: 08:00 - 18:00
+              </li>
             </ul>
           </div>
         </div>
 
-        {/* Rodapé inferior com os 3 links legais */}
+        {/* Rodapé inferior */}
         <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500">
           <p>&copy; 2024 Imperunica Impermeabilizações. Todos os direitos reservados.</p>
           <div className="flex gap-4 mt-4 md:mt-0">

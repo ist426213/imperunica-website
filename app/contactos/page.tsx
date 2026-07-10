@@ -61,48 +61,56 @@ export default function ContactosPage() {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {/* Telefone */}
+                {/* Telefone - atualizado com os 3 números */}
                 <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow">
                   <div className="bg-primary/10 p-3 rounded-full flex-shrink-0">
                     <Phone size={20} className="text-primary" />
                   </div>
                   <div>
                     <h5 className="text-xs uppercase text-muted font-bold tracking-wide mb-0.5">Telefone</h5>
-                    <a href="tel:+351234789123" className="text-foreground font-medium hover:text-primary transition-colors">
-                      +351 234 789 123
-                    </a>
+                    <div className="space-y-0.5">
+                      <a href="tel:+351961911224" className="block text-foreground font-medium hover:text-primary transition-colors">
+                        +351 961 911 224
+                      </a>
+                      <a href="tel:+351966452965" className="block text-foreground font-medium hover:text-primary transition-colors">
+                        +351 966 452 965
+                      </a>
+                      <a href="tel:+351963840394" className="block text-foreground font-medium hover:text-primary transition-colors">
+                        +351 963 840 394
+                      </a>
+                    </div>
                   </div>
                 </div>
 
-                {/* Email */}
+                {/* Email - atualizado */}
                 <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow">
                   <div className="bg-primary/10 p-3 rounded-full flex-shrink-0">
                     <Mail size={20} className="text-primary" />
                   </div>
                   <div>
                     <h5 className="text-xs uppercase text-muted font-bold tracking-wide mb-0.5">Email</h5>
-                    <a href="mailto:geral@imperunica.pt" className="text-foreground font-medium hover:text-primary transition-colors">
-                      geral@imperunica.pt
+                    <a href="mailto:info@imperunica.pt" className="text-foreground font-medium hover:text-primary transition-colors">
+                      info@imperunica.pt
                     </a>
                   </div>
                 </div>
 
-                {/* Morada */}
-                <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow">
+                {/* Morada - atualizada */}
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow sm:col-span-2">
                   <div className="bg-primary/10 p-3 rounded-full flex-shrink-0">
                     <MapPin size={20} className="text-primary" />
                   </div>
                   <div>
                     <h5 className="text-xs uppercase text-muted font-bold tracking-wide mb-0.5">Morada</h5>
                     <p className="text-foreground font-medium">
-                      Rua Industrial da Obra, 47<br />
-                      1000-001, Portugal
+                      Rua Alzira Beatriz Pacheco, nº 17-A<br />
+                      2620-069 Póvoa de Santo Adrião
                     </p>
                   </div>
                 </div>
 
-                {/* Horário */}
-                <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow">
+                {/* Horário - mantido */}
+                <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-100 flex items-start gap-4 hover:shadow-md transition-shadow sm:col-span-2">
                   <div className="bg-primary/10 p-3 rounded-full flex-shrink-0">
                     <Clock size={20} className="text-primary" />
                   </div>
@@ -116,7 +124,7 @@ export default function ContactosPage() {
               </div>
             </div>
 
-            {/* Coluna Direita: Formulário */}
+            {/* Coluna Direita: Formulário (inalterado) */}
             <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-6 md:p-8">
               <h3 className="text-xl font-bold text-foreground mb-1">Solicite um orçamento</h3>
               <p className="text-sm text-muted mb-6">

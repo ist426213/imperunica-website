@@ -7,17 +7,17 @@ export default function Estatisticas() {
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
           <div className="flex flex-col items-center">
             <div className="text-4xl mb-2 bg-white/20 p-3 rounded-full"><Briefcase size={32} /></div>
-            <span className="text-3xl font-bold">+20</span>
+            <span className="text-3xl font-bold">+15</span>
             <span className="text-sm opacity-90">ANOS DE EXPERIÊNCIA</span>
           </div>
           <div className="flex flex-col items-center">
             <div className="text-4xl mb-2 bg-white/20 p-3 rounded-full"><CheckSquare size={32} /></div>
-            <span className="text-3xl font-bold">+1000</span>
+            <span className="text-3xl font-bold">+190</span>
             <span className="text-sm opacity-90">OBRAS CONCLUÍDAS</span>
           </div>
           <div className="flex flex-col items-center">
             <div className="text-4xl mb-2 bg-white/20 p-3 rounded-full"><Users size={32} /></div>
-            <span className="text-3xl font-bold">+500</span>
+            <span className="text-3xl font-bold">+180</span>
             <span className="text-sm opacity-90">CLIENTES SATISFEITOS</span>
           </div>
           <div className="flex flex-col items-center">
