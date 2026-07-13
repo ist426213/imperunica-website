@@ -7,7 +7,6 @@ import Footer from "@/components/layout/Footer";
 export default function SobrePage() {
   return (
     <main>
-      <Navbar />
       
       {/* Hero Interno */}
       <section className="bg-hero h-[400px] relative flex items-center">
@@ -165,7 +164,6 @@ export default function SobrePage() {
         </div>
       </section>
 
-      <Footer />
     </main>
   );
 }

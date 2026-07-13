@@ -6,7 +6,6 @@ import Footer from "@/components/layout/Footer";
 export default function PoliticaPrivacidadePage() {
   return (
     <main>
-      <Navbar />
       
       {/* Hero Interno */}
       <section className="bg-hero h-[250px] relative flex items-center">
@@ -58,7 +57,6 @@ export default function PoliticaPrivacidadePage() {
         </div>
       </section>
 
-      <Footer />
     </main>
   );
 }

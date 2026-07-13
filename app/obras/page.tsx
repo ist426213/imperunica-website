@@ -19,7 +19,6 @@ export default function ObrasPage() {
 
   return (
     <main>
-      <Navbar />
       
       {/* Hero Interno */}
       <section className="bg-hero h-[400px] relative flex items-center">
@@ -98,7 +97,7 @@ export default function ObrasPage() {
       </section>
 
       <CtaBanner />
-      <Footer />
+  
     </main>
   );
 }

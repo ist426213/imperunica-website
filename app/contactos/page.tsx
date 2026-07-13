@@ -25,7 +25,6 @@ export default function ContactosPage() {
 
   return (
     <main>
-      <Navbar />
       
       {/* Hero Interno */}
       <section className="bg-hero h-[350px] relative flex items-center">
@@ -253,8 +252,6 @@ export default function ContactosPage() {
           </div>
         </div>
       </section>
-
-      <Footer />
 
       {/* Modal de Sucesso (Exatamente igual ao Hero) */}
       {isSuccess && (

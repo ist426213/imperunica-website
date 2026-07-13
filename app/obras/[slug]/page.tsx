@@ -74,7 +74,6 @@ export default function ObraDetalhePage() {
 
   return (
     <main>
-      <Navbar />
       
       {/* Hero Interno simplificado com título e volta */}
       <section className="bg-hero h-[300px] relative flex items-center">
@@ -165,7 +164,6 @@ export default function ObraDetalhePage() {
         </div>
       </section>
 
-      <Footer />
     </main>
   );
 }

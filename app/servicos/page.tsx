@@ -64,7 +64,6 @@ const servicos = [
 export default function ServicosPage() {
   return (
     <main>
-      <Navbar />
       
       {/* Hero Interno */}
       <section className="bg-hero h-[400px] relative flex items-center">
@@ -137,7 +136,6 @@ export default function ServicosPage() {
       {/* Banner CTA */}
       <CtaBanner />
 
-      <Footer />
     </main>
   );
 }
