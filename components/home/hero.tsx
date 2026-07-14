@@ -3,51 +3,54 @@
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { ArrowRight, CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight } from "lucide-react";
-
-const slides = [
-  {
-    id: 1,
-    image: "/images/home/hero5.png",
-    title: "Impermeabilização e Isolamento",
-    description:
-      "Especialistas em impermeabilização de coberturas, terraços, varandas e fundações, complementada por soluções de isolamento térmico e acústico que aumentam o conforto, a eficiência energética e a durabilidade do edifício.",
-  },
-  {
-    id: 2,
-    image: "/images/home/hero_ceiling.png",
-    title: "Substituição e Reparação",
-    description:
-      "Efetuamos a substituição e reparação de coberturas, telhados inclinados e coberturas planas, eliminando infiltrações, corrigindo danos estruturais e prolongando a vida útil do seu imóvel.",
-  },
-  {
-    id: 3,
-    image: "/images/home/hero_building.png",
-    title: "Manutenção de Edifícios",
-    description:
-      "Prestamos serviços completos de manutenção preventiva e corretiva em edifícios residenciais, comerciais e industriais, preservando a segurança, a funcionalidade e a valorização do património.",
-  },
-  {
-    id: 4,
-    image: "/images/home/hero_painting.png",
-    title: "Pintura Especializada",
-    description:
-      "Realizamos pintura técnica de telhados, fachadas e superfícies exteriores com revestimentos de elevada resistência às intempéries, renovando a estética do edifício e reforçando a sua proteção. E muito mais.",
-  },
-];
+import { getHeroSlides, HeroSlide } from "@/services/hero";
+import { getServiceOptions, ServiceOption, submitContact } from "@/services/contact";
 
 export default function Hero() {
+  const [slides, setSlides] = useState<HeroSlide[]>([]);
+  const [loading, setLoading] = useState(true);
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   
-  // Refs para touch
   const touchStartX = useRef<number>(0);
   const touchEndX = useRef<number>(0);
   const sectionRef = useRef<HTMLElement>(null);
 
+  // Estado para as opções de serviço
+  const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
+  const [formData, setFormData] = useState({
+    name: '',
+    phone: '',
+    email: '',
+    location: '',
+    service: '',
+    message: '',
+  });
+
+  // Buscar slides e opções de serviço
   useEffect(() => {
+    Promise.all([
+      getHeroSlides(),
+      getServiceOptions()
+    ])
+      .then(([slidesData, optionsData]) => {
+        setSlides(slidesData);
+        setServiceOptions(optionsData);
+        setLoading(false);
+      })
+      .catch(error => {
+        console.error("Erro ao carregar dados:", error);
+        setLoading(false);
+      });
+  }, []);
+
+  // Autoplay dos slides
+  useEffect(() => {
+    if (slides.length === 0) return;
+
     intervalRef.current = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
@@ -55,14 +58,16 @@ export default function Hero() {
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
-  }, []);
+  }, [slides]);
 
   const goToPrevSlide = () => {
+    if (slides.length === 0) return;
     setCurrentSlide((prev) => (prev === 0 ? slides.length - 1 : prev - 1));
     resetTimer();
   };
 
   const goToNextSlide = () => {
+    if (slides.length === 0) return;
     setCurrentSlide((prev) => (prev + 1) % slides.length);
     resetTimer();
   };
@@ -75,46 +80,71 @@ export default function Hero() {
   const resetTimer = () => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
-      intervalRef.current = setInterval(() => {
-        setCurrentSlide((prev) => (prev + 1) % slides.length);
-      }, 6000);
+      if (slides.length > 0) {
+        intervalRef.current = setInterval(() => {
+          setCurrentSlide((prev) => (prev + 1) % slides.length);
+        }, 6000);
+      }
     }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: value }));
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+
+    try {
+      await submitContact({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        service: formData.service || null,
+        message: formData.message,
+        source: 'hero',
+        location: formData.location,
+      });
       setIsSuccess(true);
       formRef.current?.reset();
-    }, 1500);
+      setFormData({ name: '', phone: '', email: '', location: '', service: '', message: '' });
+    } catch (error) {
+      console.error('Erro ao enviar formulário:', error);
+      alert('Ocorreu um erro ao enviar o seu pedido. Por favor, tente novamente.');
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  if (loading) {
+    return (
+      <div className="min-h-[650px] lg:min-h-[750px] flex items-center justify-center bg-black text-white">
+        Carregando...
+      </div>
+    );
+  }
+
+  if (slides.length === 0) {
+    return null;
+  }
 
   const currentSlideData = slides[currentSlide];
 
-  // =====================================
-  // TOUCH HANDLERS - Apenas mobile
-  // =====================================
   const handleTouchStart = (e: React.TouchEvent) => {
     touchStartX.current = e.changedTouches[0].screenX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
     touchEndX.current = e.changedTouches[0].screenX;
-    handleSwipe();
-  };
-
-  const handleSwipe = () => {
     const swipeThreshold = 50;
     const diff = touchStartX.current - touchEndX.current;
 
     if (Math.abs(diff) > swipeThreshold) {
       if (diff > 0) {
-        // Swipe para esquerda → próximo slide
         goToNextSlide();
       } else {
-        // Swipe para direita → slide anterior
         goToPrevSlide();
       }
     }
@@ -147,7 +177,7 @@ export default function Hero() {
 
         <div className="absolute top-0 left-0 right-0 h-[2px] bg-primary/40 z-20"></div>
 
-        {/* Setas – visíveis apenas a partir de md */}
+        {/* Setas */}
         <button
           onClick={goToPrevSlide}
           className="hidden md:flex absolute left-4 md:left-8 top-1/2 -translate-y-1/2 z-30 p-2 rounded-full bg-black/40 hover:bg-black/60 border border-white/20 text-white/80 hover:text-white transition-all duration-300 backdrop-blur-sm"
@@ -167,8 +197,8 @@ export default function Hero() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 py-8 sm:py-10 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-6 sm:gap-8 lg:gap-12 items-start lg:items-center">
             
-            {/* Lado esquerdo - Conteúdo */}
-            <div className="text-white space-y-3 sm:space-y-4 md:space-y-5 max-w-2xl">
+            {/* Lado esquerdo - Conteúdo (ocupa toda a largura em mobile) */}
+            <div className="text-white space-y-3 sm:space-y-4 md:space-y-5 max-w-2xl mx-auto lg:mx-0">
               <div className="flex items-center gap-3">
                 <span className="w-8 h-[2px] bg-primary"></span>
                 <h4 className="text-primary font-semibold tracking-[0.15em] text-[11px] sm:text-[10px] md:text-xs uppercase">
@@ -185,7 +215,7 @@ export default function Hero() {
               </p>
 
               {/* Botões */}
-              <div className="flex flex-col sm:flex-row md:flex-row flex-wrap gap-3 sm:gap-3 md:gap-4 pt-2 sm:pt-1 w-full">
+              <div className="flex flex-col md:flex-row flex-wrap gap-4 pt-1 w-full">
                 <Link
                   href="/servicos"
                   className="w-full sm:w-auto bg-primary hover:bg-primary-dark text-white font-bold px-6 sm:px-8 md:px-8 py-4 sm:py-3.5 md:py-3.5 rounded-full shadow-xl shadow-black/30 hover:scale-[1.02] transition-all duration-300 flex items-center justify-center gap-2 uppercase text-sm sm:text-sm md:text-sm tracking-wide"
@@ -201,10 +231,10 @@ export default function Hero() {
               </div>
             </div>
 
-            {/* Formulário - APENAS NO DESKTOP */}
+            {/* Formulário – OCULTO EM MOBILE (apenas lg+) */}
             <div className="hidden lg:flex justify-end pointer-events-auto relative z-10">
-              <div className="w-full max-w-md bg-black/70 backdrop-blur-sm border border-white/15 rounded-2xl shadow-2xl shadow-black/40 p-5 md:p-7 text-white">
-                <div className="flex items-center gap-3 mb-4 md:mb-5 border-b border-white/10 pb-4">
+              <div className="w-full max-w-md bg-black/70 backdrop-blur-sm border border-white/15 rounded-2xl shadow-2xl shadow-black/40 p-6 md:p-7 text-white">
+                <div className="flex items-center gap-3 mb-5 border-b border-white/10 pb-4">
                   <div className="bg-primary/20 p-2 rounded-full">
                     <CalendarCheck className="text-primary text-xl" />
                   </div>
@@ -217,46 +247,62 @@ export default function Hero() {
                 <form ref={formRef} onSubmit={handleSubmit} className="space-y-3 md:space-y-3.5">
                   <input
                     type="text"
+                    name="name"
                     placeholder="Nome completo"
+                    value={formData.name}
+                    onChange={handleInputChange}
                     required
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
                   />
                   <input
                     type="tel"
+                    name="phone"
                     placeholder="Telefone"
+                    value={formData.phone}
+                    onChange={handleInputChange}
                     required
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
                   />
                   <input
                     type="email"
+                    name="email"
                     placeholder="E-mail"
+                    value={formData.email}
+                    onChange={handleInputChange}
                     required
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
                   />
                   <input
                     type="text"
+                    name="location"
                     placeholder="Local da obra"
+                    value={formData.location}
+                    onChange={handleInputChange}
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
                   />
                   <select
-                    defaultValue=""
+                    name="service"
+                    value={formData.service}
+                    onChange={handleInputChange}
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all appearance-none"
                   >
                     <option value="" disabled className="bg-[#1a1a2e] text-gray-300">
                       Selecione o tipo de serviço
                     </option>
-                    <option value="coberturas" className="bg-[#1a1a2e] text-white">Coberturas e Terraços</option>
-                    <option value="fundacoes" className="bg-[#1a1a2e] text-white">Fundações e Estruturas</option>
-                    <option value="piscinas" className="bg-[#1a1a2e] text-white">Piscinas e Reservatórios</option>
-                    <option value="pisos" className="bg-[#1a1a2e] text-white">Pisos e Estacionamentos</option>
-                    <option value="fachadas" className="bg-[#1a1a2e] text-white">Fachadas e Paredes</option>
-                    <option value="membranas" className="bg-[#1a1a2e] text-white">Membranas Líquidas</option>
+                    {serviceOptions.map((option) => (
+                      <option key={option.id} value={option.id} className="bg-[#1a1a2e] text-white">
+                        {option.label}
+                      </option>
+                    ))}
                     <option value="outros" className="bg-[#1a1a2e] text-white">Outros</option>
                   </select>
 
                   <textarea
+                    name="message"
                     placeholder="Mensagem (opcional)"
                     rows={3}
+                    value={formData.message}
+                    onChange={handleInputChange}
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-3 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all resize-none min-h-[80px] md:min-h-[100px]"
                   />
 
@@ -274,7 +320,7 @@ export default function Hero() {
           </div>
         </div>
 
-        {/* Indicadores (bullets) */}
+        {/* Indicadores */}
         <div className="absolute bottom-6 left-0 right-0 z-20 flex justify-center gap-3 md:gap-2.5">
           {slides.map((_, index) => (
             <button
@@ -290,7 +336,7 @@ export default function Hero() {
           ))}
         </div>
 
-        {/* Indicador visual de swipe no mobile (opcional) */}
+        {/* Indicador de swipe no mobile */}
         <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20 lg:hidden">
           <div className="flex items-center gap-1 text-white/30 text-xs animate-pulse">
             <span className="block w-1 h-1 rounded-full bg-white/30"></span>

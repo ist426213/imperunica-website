@@ -1,30 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { 
-  ArrowRight, 
-  CheckCircle2, 
-  Building2, 
-  Home, 
-  Waves, 
-  Car, 
-  Layers, 
-  Brush,
-  Send
-} from "lucide-react";
-
-const serviceOptions = [
-  { id: "coberturas", label: "Coberturas e Terraços", icon: Home },
-  { id: "fundacoes", label: "Fundações e Estruturas", icon: Building2 },
-  { id: "piscinas", label: "Piscinas e Reservatórios", icon: Waves },
-  { id: "pisos", label: "Pisos e Estacionamentos", icon: Car },
-  { id: "fachadas", label: "Fachadas e Paredes", icon: Layers },
-  { id: "membranas", label: "Membranas Líquidas", icon: Brush },
-];
+import { CheckCircle2, Send } from "lucide-react";
+import { getServiceOptions, submitContact, ServiceOption } from "@/services/contact";
 
 export default function FormSection() {
+  const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
   const [selectedService, setSelectedService] = useState<string>("");
   const [formData, setFormData] = useState({
     name: "",
@@ -34,26 +16,81 @@ export default function FormSection() {
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [loadingOptions, setLoadingOptions] = useState(true);
+
+  // Buscar opções de serviço da API
+  useEffect(() => {
+    getServiceOptions()
+      .then((data) => {
+        setServiceOptions(data);
+        setLoadingOptions(false);
+      })
+      .catch((error) => {
+        console.error("Erro ao carregar serviços:", error);
+        setLoadingOptions(false);
+      });
+  }, []);
 
   const handleInputChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value,
-    });
+    const { name, value } = e.target;
+    if (name === "service") {
+      setSelectedService(value);
+    } else {
+      setFormData({
+        ...formData,
+        [name]: value,
+      });
+    }
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
+
+    try {
+      // ⏳ Delay de 2 segundos para dar feedback visual
+      await new Promise((resolve) => setTimeout(resolve, 2000));
+
+      // Enviar para a API
+      await submitContact({
+        name: formData.name,
+        email: formData.email,
+        phone: formData.phone,
+        service: selectedService || null,
+        message: formData.message,
+        source: 'form_section',
+        subject: 'Pedido de Orçamento',
+        property_type: '',
+        area: '',
+        deadline: '',
+      });
+
       setIsSuccess(true);
       setFormData({ name: "", phone: "", email: "", message: "" });
       setSelectedService("");
-    }, 1500);
+    } catch (error) {
+      console.error("Erro ao enviar:", error);
+    } finally {
+      setIsSubmitting(false);
+    }
+
+    // Esconder mensagem de sucesso após 5 segundos
+    setTimeout(() => setIsSuccess(false), 5000);
   };
+
+  if (loadingOptions) {
+    return (
+      <section className="py-8 md:py-20 overflow-hidden" style={{
+        background: "linear-gradient(180deg, #f8fafc 0%, #ffffff 100%)",
+      }}>
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+          <p>Carregando opções...</p>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="py-8 md:py-20 overflow-hidden" style={{
@@ -62,10 +99,9 @@ export default function FormSection() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-10 lg:gap-16 items-center">
           
-          {/* Lado Esquerdo - Imagem e Texto (escondido no mobile, aparece no desktop) */}
+          {/* Lado Esquerdo - Imagem e Texto */}
           <div className="hidden lg:block order-2 lg:order-1">
             <div className="relative">
-              {/* Badge */}
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full mb-6" style={{
                 background: "rgba(220, 38, 38, 0.06)",
                 border: "1px solid rgba(220, 38, 38, 0.08)",
@@ -90,7 +126,6 @@ export default function FormSection() {
                 A nossa equipa técnica analisa cada pedido com atenção.
               </p>
 
-              {/* Imagem */}
               <div className="relative rounded-2xl overflow-hidden shadow-2xl">
                 <div className="absolute inset-0" style={{
                   background: "linear-gradient(135deg, rgba(220, 38, 38, 0.05) 0%, rgba(0,0,0,0) 100%)",
@@ -118,7 +153,6 @@ export default function FormSection() {
                 </div>
               </div>
 
-              {/* Selos de confiança */}
               <div className="flex flex-wrap items-center gap-4 mt-6">
                 <div className="flex items-center gap-2">
                   <span className="text-xl">⭐</span>
@@ -138,9 +172,8 @@ export default function FormSection() {
             </div>
           </div>
 
-          {/* Lado Direito - Formulário (visível em mobile e desktop) */}
+          {/* Lado Direito - Formulário */}
           <div className="order-1 lg:order-2 w-full">
-            {/* Versão mobile - texto resumido */}
             <div className="lg:hidden mb-4">
               <h2 className="text-2xl font-bold" style={{ color: "#0f172a" }}>
                 Conte-nos o que{" "}
@@ -165,32 +198,28 @@ export default function FormSection() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
-                {/* Serviços - Grid de opções (mobile: 2 colunas, desktop: 2 colunas) */}
+                {/* Select de Serviços */}
                 <div>
                   <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1.5 md:mb-2" style={{ color: "#64748b" }}>
                     Que serviço procura?
                   </label>
-                  <div className="grid grid-cols-2 gap-1.5 md:gap-2">
-                    {serviceOptions.map((service) => {
-                      const Icon = service.icon;
-                      const isSelected = selectedService === service.id;
-                      return (
-                        <button
-                          key={service.id}
-                          type="button"
-                          onClick={() => setSelectedService(service.id)}
-                          className={`flex items-center gap-1.5 md:gap-2 p-2 md:p-2.5 rounded-xl border-2 text-[10px] md:text-xs font-medium transition-all duration-200 ${
-                            isSelected
-                              ? "border-primary bg-primary/5 text-primary"
-                              : "border-gray-200 hover:border-gray-300 text-gray-600"
-                          }`}
-                        >
-                          <Icon size={14} className="md:w-4 md:h-4 flex-shrink-0" />
-                          <span className="truncate text-[10px] md:text-xs">{service.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
+                  <select
+                    name="service"
+                    value={selectedService}
+                    onChange={handleInputChange}
+                    className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm appearance-none"
+                    style={{
+                      borderColor: "#e2e8f0",
+                      background: "#f8fafc",
+                    }}
+                  >
+                    <option value="">Selecione um serviço</option>
+                    {serviceOptions.map((service) => (
+                      <option key={service.id} value={service.id}>
+                        {service.label}
+                      </option>
+                    ))}
+                  </select>
                 </div>
 
                 {/* Nome */}
@@ -213,7 +242,7 @@ export default function FormSection() {
                   />
                 </div>
 
-                {/* Telefone e Email - Grid */}
+                {/* Telefone e Email */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
                   <div>
                     <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
@@ -272,7 +301,7 @@ export default function FormSection() {
                   />
                 </div>
 
-                {/* Botão Submit */}
+                {/* Botão */}
                 <button
                   type="submit"
                   disabled={isSubmitting}
@@ -283,12 +312,11 @@ export default function FormSection() {
                   ) : (
                     <>
                       Enviar Pedido
-                      <Send size={14} className="md:w-4 md:h-4 transition-transform duration-300 group-hover:translate-x-1" />
+                      <Send size={14} className="md:w-4 md:h-4" />
                     </>
                   )}
                 </button>
 
-                {/* Mensagem de sucesso */}
                 {isSuccess && (
                   <div className="p-3 md:p-4 rounded-xl flex items-center gap-3" style={{
                     background: "rgba(34, 197, 94, 0.06)",

@@ -1,22 +1,26 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   typescript: {
-    // Permite gerar o build mesmo com erros de TypeScript
     ignoreBuildErrors: true,
   },
   eslint: {
-    // Permite gerar o build mesmo com erros de ESLint
     ignoreDuringBuilds: true,
   },
   images: {
+    dangerouslyAllowLocalIP: true,
     remotePatterns: [
       {
-        protocol: 'https',
-        hostname: 'images.unsplash.com',
+        protocol: "http",
+        hostname: "localhost",
+        port: "8000",
+        pathname: "/media/**",
       },
-      // Adicione outros domínios aqui se precisar no futuro, ex: 'img.youtube.com'
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
+      },
     ],
   },
-}
+};
 
-module.exports = nextConfig
+module.exports = nextConfig;
