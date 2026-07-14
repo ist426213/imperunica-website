@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -47,9 +48,9 @@ function ServiceSkeleton() {
 }
 
 // =====================================
-// PÁGINA PRINCIPAL
+// COMPONENTE DE CONTEÚDO (que usa useSearchParams)
 // =====================================
-export default function ServicosPage() {
+function ServicosContent() {
   const searchParams = useSearchParams();
   const servicoSlug = searchParams.get("servico");
 
@@ -100,7 +101,6 @@ export default function ServicosPage() {
             className="object-cover"
             priority
           />
-          {/* OVERLAY MAIS ESCURO - 90% de opacidade */}
           <div className="absolute inset-0 bg-black/90" />
           <div className="absolute inset-0 flex items-center justify-center">
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 text-center">
@@ -194,5 +194,16 @@ export default function ServicosPage() {
 
       <CtaBanner />
     </main>
+  );
+}
+
+// =====================================
+// EXPORTAÇÃO PRINCIPAL COM SUSPENSE
+// =====================================
+export default function ServicosPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen flex items-center justify-center">A carregar...</div>}>
+      <ServicosContent />
+    </Suspense>
   );
 }
