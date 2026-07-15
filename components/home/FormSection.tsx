@@ -12,6 +12,7 @@ export default function FormSection() {
     name: "",
     phone: "",
     email: "",
+    location: "", // novo campo
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -45,8 +46,50 @@ export default function FormSection() {
     }
   };
 
+  // Handler específico para o telefone com formatação automática
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/\D/g, '').slice(0, 9);
+    // Formata com espaços a cada 3 dígitos: ex: 939 221 999
+    const formatted = raw.replace(/(\d{3})(\d{3})(\d{3})/, '$1 $2 $3').trim();
+    // Atualiza o estado com o valor bruto (apenas números) para enviar
+    setFormData(prev => ({ ...prev, phone: raw }));
+    // Mas também precisamos exibir o valor formatado no input
+    // Vamos usar uma variável local para controlar a exibição
+    // Melhor: usar o estado formatado para exibição, mas manter o raw no formData.
+    // Vamos separar: criar um estado local para exibição.
+    // Vou refazer: usar um estado displayPhone.
+  };
+
+  // Vou reestruturar para ter um estado separado para exibição do telefone formatado
+  // Mas para simplificar, podemos usar o próprio valor do input e formatar no onChange
+  // e guardar no formData apenas os dígitos. Vou fazer isso.
+
+  // Para evitar conflitos, vou usar um estado local para o valor exibido no input
+  const [displayPhone, setDisplayPhone] = useState("");
+
+  const handlePhoneInput = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/\D/g, '').slice(0, 9);
+    // Formata com espaços
+    let formatted = raw;
+    if (raw.length > 3) {
+      formatted = raw.slice(0,3) + ' ' + raw.slice(3);
+    }
+    if (raw.length > 6) {
+      formatted = raw.slice(0,3) + ' ' + raw.slice(3,6) + ' ' + raw.slice(6);
+    }
+    setDisplayPhone(formatted);
+    setFormData(prev => ({ ...prev, phone: raw }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Validação extra do telefone (9 dígitos)
+    if (!/^[0-9]{9}$/.test(formData.phone)) {
+      alert('O número de telefone deve ter exatamente 9 dígitos.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
@@ -65,11 +108,13 @@ export default function FormSection() {
         property_type: '',
         area: '',
         deadline: '',
+        location: formData.location, // adicionar campo location
       });
 
       setIsSuccess(true);
-      setFormData({ name: "", phone: "", email: "", message: "" });
+      setFormData({ name: "", phone: "", email: "", location: "", message: "" });
       setSelectedService("");
+      setDisplayPhone("");
     } catch (error) {
       console.error("Erro ao enviar:", error);
     } finally {
@@ -198,15 +243,16 @@ export default function FormSection() {
               </div>
 
               <form onSubmit={handleSubmit} className="space-y-3 md:space-y-4">
-                {/* Select de Serviços */}
+                {/* Select de Serviços - OBRIGATÓRIO */}
                 <div>
                   <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1.5 md:mb-2" style={{ color: "#64748b" }}>
-                    Que serviço procura?
+                    Que serviço procura? *
                   </label>
                   <select
                     name="service"
                     value={selectedService}
                     onChange={handleInputChange}
+                    required
                     className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm appearance-none"
                     style={{
                       borderColor: "#e2e8f0",
@@ -222,7 +268,7 @@ export default function FormSection() {
                   </select>
                 </div>
 
-                {/* Nome */}
+                {/* Nome - OBRIGATÓRIO */}
                 <div>
                   <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
                     Nome completo *
@@ -242,47 +288,75 @@ export default function FormSection() {
                   />
                 </div>
 
-                {/* Telefone e Email */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-                  <div>
-                    <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
-                      Telefone *
-                    </label>
+                {/* Telefone com bandeira e máscara */}
+                <div>
+                  <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
+                    Telefone *
+                  </label>
+                  <div className="relative">
+                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-600 font-medium flex items-center gap-1.5 pointer-events-none text-sm">
+                      <span>🇵🇹 +351</span>
+                    </span>
                     <input
                       type="tel"
                       name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
+                      placeholder="XXX XXX XXX"
+                      value={displayPhone}
+                      onChange={handlePhoneInput}
                       required
-                      className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm"
+                      pattern="[0-9]{9}"
+                      maxLength={11} // permite espaços
+                      className="w-full pl-[108px] pr-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm"
                       style={{
                         borderColor: "#e2e8f0",
                         background: "#f8fafc",
                       }}
-                      placeholder="Ex: 912 345 678"
-                    />
-                  </div>
-                  <div>
-                    <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
-                      Email *
-                    </label>
-                    <input
-                      type="email"
-                      name="email"
-                      value={formData.email}
-                      onChange={handleInputChange}
-                      required
-                      className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm"
-                      style={{
-                        borderColor: "#e2e8f0",
-                        background: "#f8fafc",
-                      }}
-                      placeholder="exemplo@email.com"
+                      title="Insira exatamente 9 dígitos (apenas números)"
                     />
                   </div>
                 </div>
 
-                {/* Mensagem */}
+                {/* Email - OBRIGATÓRIO */}
+                <div>
+                  <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
+                    Email *
+                  </label>
+                  <input
+                    type="email"
+                    name="email"
+                    value={formData.email}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm"
+                    style={{
+                      borderColor: "#e2e8f0",
+                      background: "#f8fafc",
+                    }}
+                    placeholder="exemplo@email.com"
+                  />
+                </div>
+
+                {/* Local da obra - OBRIGATÓRIO (NOVO) */}
+                <div>
+                  <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
+                    Local da obra *
+                  </label>
+                  <input
+                    type="text"
+                    name="location"
+                    value={formData.location}
+                    onChange={handleInputChange}
+                    required
+                    className="w-full px-3 md:px-4 py-2.5 md:py-3 rounded-xl border focus:outline-none focus:ring-2 transition-all text-sm"
+                    style={{
+                      borderColor: "#e2e8f0",
+                      background: "#f8fafc",
+                    }}
+                    placeholder="Ex: Lisboa, Av. da Liberdade"
+                  />
+                </div>
+
+                {/* Mensagem (opcional) */}
                 <div>
                   <label className="text-[10px] md:text-xs font-semibold uppercase tracking-wider block mb-1" style={{ color: "#64748b" }}>
                     Mensagem (opcional)

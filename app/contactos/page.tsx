@@ -7,6 +7,14 @@ import { motion } from "framer-motion";
 import { MapPin, Phone, Mail, Clock, ArrowRight, CheckCircle2, Navigation } from "lucide-react";
 import { getServiceOptions, submitContact, ServiceOption } from "@/services/contact";
 
+// Função para formatar o telefone com espaços (ex: 939221999 -> 939 221 999)
+const formatPhone = (digits: string): string => {
+  const cleaned = digits.replace(/\D/g, '').slice(0, 9);
+  if (cleaned.length <= 3) return cleaned;
+  if (cleaned.length <= 6) return `${cleaned.slice(0, 3)} ${cleaned.slice(3)}`;
+  return `${cleaned.slice(0, 3)} ${cleaned.slice(3, 6)} ${cleaned.slice(6, 9)}`;
+};
+
 // Componente FadeIn
 function FadeIn({ children, delay = 0 }: { children: React.ReactNode; delay?: number }) {
   return (
@@ -24,7 +32,6 @@ export default function ContactosPage() {
   const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
   const [loadingOptions, setLoadingOptions] = useState(true);
 
-  // Estado do formulário
   const [formData, setFormData] = useState({
     name: "",
     email: "",
@@ -41,7 +48,6 @@ export default function ContactosPage() {
   const [isSuccess, setIsSuccess] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  // Buscar opções de serviço da API
   useEffect(() => {
     getServiceOptions()
       .then((data) => {
@@ -64,18 +70,30 @@ export default function ContactosPage() {
     }));
   };
 
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/\D/g, '').slice(0, 9);
+    const formatted = formatPhone(raw);
+    setFormData((prev) => ({ ...prev, phone: formatted }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    const phoneDigits = formData.phone.replace(/\s/g, '');
+    if (!/^[0-9]{9}$/.test(phoneDigits)) {
+      alert('O número de telefone deve ter exatamente 9 dígitos.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      // ⏳ Delay de 2 segundos para feedback visual
       await new Promise((resolve) => setTimeout(resolve, 2000));
 
       await submitContact({
         name: formData.name,
         email: formData.email,
-        phone: formData.phone,
+        phone: phoneDigits,
         service: formData.service || null,
         message: formData.message,
         source: 'contact_page',
@@ -104,14 +122,17 @@ export default function ContactosPage() {
       setIsSubmitting(false);
     }
 
-    // Esconder mensagem de sucesso após 5 segundos
     setTimeout(() => setIsSuccess(false), 5000);
   };
 
-  const endereco = "Rua Alzira Beatriz Pacheco, 17-A, 2620-069 Póvoa de Santo Adrião";
+  // Morada completa para usar nos links
+  const enderecoCompleto = "Rua Alzira Beatriz Pacheco, 17-A, 2620-069 Póvoa de Santo Adrião";
+  // URL para direções com a morada textual (mais fiável que coordenadas)
+  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(enderecoCompleto)}`;
+
+  // Coordenadas aproximadas (podem ser ajustadas, mas usamos a morada para o link)
   const lat = 38.8085;
   const lng = -9.1673;
-  const googleMapsUrl = `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
 
   if (loadingOptions) {
     return (
@@ -214,6 +235,7 @@ export default function ContactosPage() {
                         Rua Alzira Beatriz Pacheco, nº 17-A<br />
                         2620-069 Póvoa de Santo Adrião
                       </p>
+                      {/* Link "Como chegar" agora com a morada textual */}
                       <a 
                         href={googleMapsUrl}
                         target="_blank"
@@ -276,16 +298,24 @@ export default function ContactosPage() {
                     </div>
                   </div>
                   
+                  {/* Telefone com prefixo +351 e formatação automática */}
                   <div>
-                    <input 
-                      type="tel" 
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleInputChange}
-                      placeholder="Telefone *" 
-                      required
-                      className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm text-foreground placeholder-gray-400 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all" 
-                    />
+                    <div className="relative">
+                      <span className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium flex items-center gap-1 pointer-events-none text-sm">
+                        <span>🇵🇹 +351</span>
+                      </span>
+                      <input 
+                        type="tel" 
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handlePhoneChange}
+                        placeholder="XXX XXX XXX"
+                        required
+                        maxLength={11}
+                        className="w-full border border-gray-200 rounded-lg pl-[90px] pr-4 py-3 text-sm text-foreground placeholder-gray-400 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all" 
+                        title="Insira exatamente 9 dígitos (apenas números)"
+                      />
+                    </div>
                   </div>
 
                   <div className="pt-2 border-t border-gray-100 mt-2">
@@ -311,9 +341,10 @@ export default function ContactosPage() {
                           name="service"
                           value={formData.service}
                           onChange={handleInputChange}
+                          required
                           className="w-full border border-gray-200 rounded-lg px-4 py-3 text-sm text-gray-500 focus:outline-none focus:border-primary/60 focus:ring-2 focus:ring-primary/20 transition-all bg-white"
                         >
-                          <option value="">Tipo de serviço</option>
+                          <option value="">Tipo de serviço *</option>
                           {serviceOptions.map((service) => (
                             <option key={service.id} value={service.id}>
                               {service.label}
@@ -404,7 +435,7 @@ export default function ContactosPage() {
             
             <div className="rounded-2xl overflow-hidden shadow-lg border border-gray-100 h-[400px] relative">
               <iframe
-                src={`https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3110.5!2d${lng}!3d${lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzjCsDQ4JzMwLjYiTiA5wrAxMCcwMS4yIlc!5e0!3m2!1spt-PT!2spt!4v${Date.now()}`}
+                src={`https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3110.5!2d${lng}!3d${lat}!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x0%3A0x0!2zMzjCsDQ4JzMwLjYiTiA5wrAxMCcwMS4yIlw!5e0!3m2!1spt-PT!2spt!4v${Date.now()}`}
                 width="100%"
                 height="100%"
                 style={{ border: 0 }}

@@ -5,6 +5,34 @@ import { Quote } from "lucide-react";
 import Image from "next/image";
 import { getTestimonials, Testimonial } from "@/services/testimonial";
 
+// Função auxiliar para formatar a data
+const formatDate = (dateStr?: string | null): string => {
+  if (!dateStr) return '';
+  const date = new Date(dateStr);
+  // Formato: "15 de março de 2025" ou "Mar 2025" – escolha o que preferir
+  return date.toLocaleDateString('pt-PT', { 
+    day: '2-digit', 
+    month: 'short', 
+    year: 'numeric' 
+  });
+  // Exemplo: "15 de março de 2025"
+  // Para "Mar 2025" use: { month: 'short', year: 'numeric' }
+};
+
+// Componente de estrelas
+const StarRating = ({ rating = 5 }: { rating?: number }) => {
+  const stars = Array.from({ length: 5 }, (_, i) => i < (rating || 5));
+  return (
+    <div className="flex items-center gap-0.5 text-yellow-500">
+      {stars.map((filled, idx) => (
+        <span key={idx} className="text-sm leading-none">
+          {filled ? '★' : '☆'}
+        </span>
+      ))}
+    </div>
+  );
+};
+
 export default function Depoimentos() {
   const [testimonials, setTestimonials] = useState<Testimonial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -44,6 +72,7 @@ export default function Depoimentos() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+          {/* Botões de navegação (apenas visuais) */}
           <button className="absolute -left-2 top-1/2 -translate-y-1/2 text-muted hover:text-primary transition-colors hidden md:block">
             <span className="text-4xl font-thin">&lt;</span>
           </button>
@@ -51,9 +80,21 @@ export default function Depoimentos() {
           {testimonials.map((item) => (
             <div key={item.id} className="bg-white p-8 rounded-xl shadow-sm border border-border relative">
               <Quote className="absolute top-4 right-4 text-primary/20 size-10" />
-              <p className="text-muted italic mb-6 leading-relaxed text-sm relative z-10">
+              
+              {/* Estrelas */}
+              <StarRating rating={item.rating} />
+              
+              <p className="text-muted italic my-4 leading-relaxed text-sm relative z-10">
                 “{item.quote}”
               </p>
+              
+              {/* Data do depoimento (se existir) */}
+              {item.date && (
+                <p className="text-xs text-gray-400 mb-3">
+                  {formatDate(item.date)}
+                </p>
+              )}
+              
               <div className="flex items-center gap-4 pt-4 border-t border-border/50">
                 {item.image ? (
                   <div className="relative w-12 h-12 rounded-full overflow-hidden flex-shrink-0">

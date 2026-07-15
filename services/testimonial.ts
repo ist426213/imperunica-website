@@ -7,6 +7,8 @@ export interface Testimonial {
   role: string;
   image: string | null;
   order: number;
+  date?: string | null;      // data no formato ISO (YYYY-MM-DD)
+  rating?: number;           // 1 a 5
 }
 
 export async function getTestimonials(): Promise<Testimonial[]> {

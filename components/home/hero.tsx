@@ -6,6 +6,14 @@ import { ArrowRight, CalendarCheck, CheckCircle2, ChevronLeft, ChevronRight } fr
 import { getHeroSlides, HeroSlide } from "@/services/hero";
 import { getServiceOptions, ServiceOption, submitContact } from "@/services/contact";
 
+// Função para formatar o telefone com espaços (ex: 939221999 -> 939 221 999)
+const formatPhone = (digits: string): string => {
+  const cleaned = digits.replace(/\D/g, '').slice(0, 9);
+  if (cleaned.length <= 3) return cleaned;
+  if (cleaned.length <= 6) return `${cleaned.slice(0, 3)} ${cleaned.slice(3)}`;
+  return `${cleaned.slice(0, 3)} ${cleaned.slice(3, 6)} ${cleaned.slice(6, 9)}`;
+};
+
 export default function Hero() {
   const [slides, setSlides] = useState<HeroSlide[]>([]);
   const [loading, setLoading] = useState(true);
@@ -19,18 +27,16 @@ export default function Hero() {
   const touchEndX = useRef<number>(0);
   const sectionRef = useRef<HTMLElement>(null);
 
-  // Estado para as opções de serviço
   const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
   const [formData, setFormData] = useState({
     name: '',
-    phone: '',
+    phone: '',      // armazena a string formatada (com espaços) para exibição
     email: '',
     location: '',
     service: '',
     message: '',
   });
 
-  // Buscar slides e opções de serviço
   useEffect(() => {
     Promise.all([
       getHeroSlides(),
@@ -47,14 +53,11 @@ export default function Hero() {
       });
   }, []);
 
-  // Autoplay dos slides
   useEffect(() => {
     if (slides.length === 0) return;
-
     intervalRef.current = setInterval(() => {
       setCurrentSlide((prev) => (prev + 1) % slides.length);
     }, 6000);
-
     return () => {
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
@@ -93,15 +96,29 @@ export default function Hero() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  // Handler específico para o telefone com formatação automática
+  const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const raw = e.target.value.replace(/\D/g, '').slice(0, 9);
+    const formatted = formatPhone(raw);
+    setFormData(prev => ({ ...prev, phone: formatted }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    const phoneDigits = formData.phone.replace(/\s/g, '');
+    if (!/^[0-9]{9}$/.test(phoneDigits)) {
+      alert('O número de telefone deve ter exatamente 9 dígitos.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
       await submitContact({
         name: formData.name,
         email: formData.email,
-        phone: formData.phone,
+        phone: phoneDigits,
         service: formData.service || null,
         message: formData.message,
         source: 'hero',
@@ -126,9 +143,7 @@ export default function Hero() {
     );
   }
 
-  if (slides.length === 0) {
-    return null;
-  }
+  if (slides.length === 0) return null;
 
   const currentSlideData = slides[currentSlide];
 
@@ -140,13 +155,9 @@ export default function Hero() {
     touchEndX.current = e.changedTouches[0].screenX;
     const swipeThreshold = 50;
     const diff = touchStartX.current - touchEndX.current;
-
     if (Math.abs(diff) > swipeThreshold) {
-      if (diff > 0) {
-        goToNextSlide();
-      } else {
-        goToPrevSlide();
-      }
+      if (diff > 0) goToNextSlide();
+      else goToPrevSlide();
     }
   };
 
@@ -158,7 +169,7 @@ export default function Hero() {
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-        {/* Container dos slides */}
+        {/* Slides */}
         <div className="absolute inset-0 z-0">
           {slides.map((slide, index) => (
             <div
@@ -193,11 +204,10 @@ export default function Hero() {
           <ChevronRight size={28} />
         </button>
 
-        {/* Conteúdo principal */}
+        {/* Conteúdo */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 py-8 sm:py-10 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-6 sm:gap-8 lg:gap-12 items-start lg:items-center">
-            
-            {/* Lado esquerdo - Conteúdo (ocupa toda a largura em mobile) */}
+            {/* Lado esquerdo - igual ao original */}
             <div className="text-white space-y-3 sm:space-y-4 md:space-y-5 max-w-2xl mx-auto lg:mx-0">
               <div className="flex items-center gap-3">
                 <span className="w-8 h-[2px] bg-primary"></span>
@@ -205,16 +215,12 @@ export default function Hero() {
                   Protegemos o que é essencial
                 </h4>
               </div>
-
               <h1 className="text-[38px] sm:text-5xl md:text-4xl lg:text-5xl font-bold leading-[1.1] tracking-tight text-white">
                 {currentSlideData.title}
               </h1>
-
               <p className="text-[18px] sm:text-lg md:text-lg lg:text-lg text-gray-200/90 leading-relaxed max-w-lg font-light tracking-wide">
                 {currentSlideData.description}
               </p>
-
-              {/* Botões */}
               <div className="flex flex-col md:flex-row flex-wrap gap-4 pt-1 w-full">
                 <Link
                   href="/servicos"
@@ -231,7 +237,7 @@ export default function Hero() {
               </div>
             </div>
 
-            {/* Formulário – OCULTO EM MOBILE (apenas lg+) */}
+            {/* Formulário */}
             <div className="hidden lg:flex justify-end pointer-events-auto relative z-10">
               <div className="w-full max-w-md bg-black/70 backdrop-blur-sm border border-white/15 rounded-2xl shadow-2xl shadow-black/40 p-6 md:p-7 text-white">
                 <div className="flex items-center gap-3 mb-5 border-b border-white/10 pb-4">
@@ -248,46 +254,60 @@ export default function Hero() {
                   <input
                     type="text"
                     name="name"
-                    placeholder="Nome completo"
+                    placeholder="Nome completo *"
                     value={formData.name}
                     onChange={handleInputChange}
                     required
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
                   />
-                  <input
-                    type="tel"
-                    name="phone"
-                    placeholder="Telefone"
-                    value={formData.phone}
-                    onChange={handleInputChange}
-                    required
-                    className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
-                  />
+
+                  {/* Telefone – com espaçamento ajustado para aproximar o placeholder do prefixo */}
+                  <div className="relative">
+                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/80 font-medium flex items-center gap-1.5 pointer-events-none text-sm">
+                      <span>🇵🇹 +351</span>
+                    </span>
+                    <input
+                      type="tel"
+                      name="phone"
+                      placeholder="XXX XXX XXX"
+                      value={formData.phone}
+                      onChange={handlePhoneChange}
+                      required
+                      maxLength={11}
+                      className="w-full bg-white/15 border border-white/20 rounded-xl pl-[88px] pr-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
+                      title="Insira exatamente 9 dígitos (apenas números)"
+                    />
+                  </div>
+
                   <input
                     type="email"
                     name="email"
-                    placeholder="E-mail"
+                    placeholder="E-mail *"
                     value={formData.email}
                     onChange={handleInputChange}
                     required
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
                   />
+
                   <input
                     type="text"
                     name="location"
-                    placeholder="Local da obra"
+                    placeholder="Local da obra *"
                     value={formData.location}
                     onChange={handleInputChange}
+                    required
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
                   />
+
                   <select
                     name="service"
                     value={formData.service}
                     onChange={handleInputChange}
+                    required
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all appearance-none"
                   >
                     <option value="" disabled className="bg-[#1a1a2e] text-gray-300">
-                      Selecione o tipo de serviço
+                      Selecione o tipo de serviço *
                     </option>
                     {serviceOptions.map((option) => (
                       <option key={option.id} value={option.id} className="bg-[#1a1a2e] text-white">
@@ -336,7 +356,6 @@ export default function Hero() {
           ))}
         </div>
 
-        {/* Indicador de swipe no mobile */}
         <div className="absolute bottom-20 left-1/2 -translate-x-1/2 z-20 lg:hidden">
           <div className="flex items-center gap-1 text-white/30 text-xs animate-pulse">
             <span className="block w-1 h-1 rounded-full bg-white/30"></span>
