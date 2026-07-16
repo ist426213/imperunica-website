@@ -30,7 +30,7 @@ export default function Hero() {
   const [serviceOptions, setServiceOptions] = useState<ServiceOption[]>([]);
   const [formData, setFormData] = useState({
     name: '',
-    phone: '',      // armazena a string formatada (com espaços) para exibição
+    phone: '',
     email: '',
     location: '',
     service: '',
@@ -96,7 +96,6 @@ export default function Hero() {
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  // Handler específico para o telefone com formatação automática
   const handlePhoneChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const raw = e.target.value.replace(/\D/g, '').slice(0, 9);
     const formatted = formatPhone(raw);
@@ -207,7 +206,7 @@ export default function Hero() {
         {/* Conteúdo */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 py-8 sm:py-10 lg:py-16">
           <div className="grid grid-cols-1 lg:grid-cols-[1.2fr_0.8fr] gap-6 sm:gap-8 lg:gap-12 items-start lg:items-center">
-            {/* Lado esquerdo - igual ao original */}
+            {/* Lado esquerdo */}
             <div className="text-white space-y-3 sm:space-y-4 md:space-y-5 max-w-2xl mx-auto lg:mx-0">
               <div className="flex items-center gap-3">
                 <span className="w-8 h-[2px] bg-primary"></span>
@@ -261,11 +260,16 @@ export default function Hero() {
                     className="w-full bg-white/15 border border-white/20 rounded-xl px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
                   />
 
-                  {/* Telefone – com espaçamento ajustado para aproximar o placeholder do prefixo */}
-                  <div className="relative">
-                    <span className="absolute left-3 top-1/2 -translate-y-1/2 text-white/80 font-medium flex items-center gap-1.5 pointer-events-none text-sm">
-                      <span>🇵🇹 +351</span>
-                    </span>
+                  {/* Telefone com prefixo "Telefone" e "+351" com fundos diferenciados */}
+                  <div className="flex items-stretch rounded-xl overflow-hidden border border-white/20 focus-within:border-primary/80 focus-within:ring-2 focus-within:ring-primary/20 transition-all">
+                    <div className="flex items-stretch">
+                      <span className="bg-white/5 px-4 py-2 md:py-2.5 text-sm font-medium text-white/80 flex items-center whitespace-nowrap border-r border-white/10">
+                        Telefone
+                      </span>
+                      <span className="bg-white/10 px-3 py-2 md:py-2.5 text-sm font-medium text-white/90 flex items-center whitespace-nowrap border-r border-white/10">
+                        🇵🇹 +351
+                      </span>
+                    </div>
                     <input
                       type="tel"
                       name="phone"
@@ -274,7 +278,7 @@ export default function Hero() {
                       onChange={handlePhoneChange}
                       required
                       maxLength={11}
-                      className="w-full bg-white/15 border border-white/20 rounded-xl pl-[88px] pr-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none focus:border-primary/80 focus:bg-white/20 transition-all"
+                      className="flex-1 bg-white/15 px-4 py-2 md:py-2.5 text-sm font-medium text-white placeholder-gray-300 focus:outline-none transition-all"
                       title="Insira exatamente 9 dígitos (apenas números)"
                     />
                   </div>
