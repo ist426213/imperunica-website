@@ -3,6 +3,8 @@ import Image from "next/image";
 import { MapPin, Phone, Mail, Clock, Share2, Globe, Users } from "lucide-react";
 
 export default function Footer() {
+  const currentYear = new Date().getFullYear();
+
   return (
     <footer className="bg-[#111111] text-white pt-16 pb-6 border-t-4 border-primary">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -21,7 +23,7 @@ export default function Footer() {
               <span className="text-xl font-bold text-primary tracking-tight">IMPERUNICA</span>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed mb-4">
-              Especialistas em impermeabilizações de alta performance. Protegemos o que é essencial para si.
+              Especialistas na proteção e reabilitação de edifícios: telhados, impermeabilizações, pinturas de fachadas e trabalhos em altura.
             </p>
             <div className="flex gap-4 text-gray-400 text-lg">
               <a href="#" className="hover:text-primary transition"><Share2 size={20} /></a>
@@ -30,7 +32,7 @@ export default function Footer() {
             </div>
           </div>
 
-          {/* Col 2 - Navegação */}
+          {/* Col 2 - Navegação (mantida igual) */}
           <div>
             <h4 className="font-bold text-sm tracking-wider mb-4 text-primary">NAVEGAÇÃO</h4>
             <ul className="space-y-2 text-sm text-gray-400">
@@ -42,19 +44,19 @@ export default function Footer() {
             </ul>
           </div>
 
-          {/* Col 3 - Serviços */}
+          {/* Col 3 - Serviços (ATUALIZADO) */}
           <div>
             <h4 className="font-bold text-sm tracking-wider mb-4 text-primary">SERVIÇOS</h4>
             <ul className="space-y-2 text-sm text-gray-400">
-              <li><Link href="/servicos" className="hover:text-white transition">Coberturas</Link></li>
-              <li><Link href="/servicos" className="hover:text-white transition">Fundações</Link></li>
-              <li><Link href="/servicos" className="hover:text-white transition">Piscinas e Reservatórios</Link></li>
-              <li><Link href="/servicos" className="hover:text-white transition">Pisos e Estacionamentos</Link></li>
-              <li><Link href="/servicos" className="hover:text-white transition">Outros Sistemas</Link></li>
+              <li><Link href="/servicos" className="hover:text-white transition">Reparação e Substituição de telhados</Link></li>
+              <li><Link href="/servicos" className="hover:text-white transition">Impermeabilização de coberturas planas</Link></li>
+              <li><Link href="/servicos" className="hover:text-white transition">Impermeabilização de coberturas inclinadas</Link></li>
+              <li><Link href="/servicos" className="hover:text-white transition">Impermeabilização de terraços</Link></li>
+              <li><Link href="/servicos" className="hover:text-white transition">Pintura Interior e Exterior</Link></li>
             </ul>
           </div>
 
-          {/* Col 4 - Contactos (ATUALIZADO) */}
+          {/* Col 4 - Contactos (mantida igual) */}
           <div>
             <h4 className="font-bold text-sm tracking-wider mb-4 text-primary">CONTACTOS</h4>
             <ul className="space-y-3 text-sm text-gray-400">
@@ -85,9 +87,9 @@ export default function Footer() {
           </div>
         </div>
 
-        {/* Rodapé inferior */}
+        {/* Rodapé inferior com copyright dinâmico */}
         <div className="border-t border-gray-800 pt-6 flex flex-col md:flex-row justify-between items-center text-xs text-gray-500">
-          <p>&copy; 2024 Imperunica Impermeabilizações. Todos os direitos reservados.</p>
+          <p>&copy; {currentYear} Imperunica Impermeabilizações. Todos os direitos reservados.</p>
           <div className="flex gap-4 mt-4 md:mt-0">
             <Link href="/politica-de-privacidade" className="hover:text-white transition">Política de Privacidade</Link>
             <Link href="/politica-de-cookies" className="hover:text-white transition">Política de Cookies</Link>

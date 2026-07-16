@@ -50,7 +50,7 @@ export default function SobrePage() {
         </div>
       </FadeIn>
 
-      {/* Primeira Sessão: Quem Somos */}
+      {/* Primeira Sessão: Quem Somos com copy melhorado */}
       <FadeIn delay={0.1}>
         <section className="py-20 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -66,13 +66,13 @@ export default function SobrePage() {
             <div className="space-y-5">
               <h4 className="text-primary font-semibold text-sm uppercase tracking-wider">Sobre a Imperunica</h4>
               <h2 className="text-3xl font-bold text-foreground">
-                Soluções personalizadas e de alto desempenho para proteger coberturas e estruturas.
+                Especialistas em impermeabilização, reabilitação e pintura de edifícios desde 2009.
               </h2>
               <p className="text-muted leading-relaxed">
-                <span className="text-primary font-bold">Desde 2009</span>, a IMPERUNICA é referência em impermeabilização e isolamento em Portugal, oferecendo soluções personalizadas e de alto desempenho para proteger coberturas e estruturas contra infiltrações, humidade e desgaste.
+                Na <b>IMPERUNICA</b>, acreditamos que proteger um edifício vai além da técnica – é preservar memórias, garantir segurança e valorizar o património. Há mais de 15 anos que nos dedicamos à impermeabilização, reabilitação e pintura de edifícios, combinando <b>saber fazer</b> com <b>inovação</b> e <b>rigor</b>.
               </p>
               <p className="text-muted leading-relaxed">
-                Com uma equipa de especialistas altamente qualificados, estamos em constante atualização para aplicar as mais avançadas tecnologias e materiais do mercado, garantindo máxima qualidade e durabilidade para cada projeto.
+                Cada projeto é uma nova história. Por isso, analisamos cada caso de forma personalizada, propondo soluções à medida que aliam durabilidade, estética e eficiência. A nossa equipa, formada por especialistas certificados, atua com total transparência e compromisso, desde o diagnóstico até à entrega final. Seja para condomínios, empresas ou particulares, a IMPERUNICA é a escolha de quem exige <b>qualidade e confiança</b> em cada detalhe.
               </p>
             </div>
           </div>
@@ -125,46 +125,31 @@ export default function SobrePage() {
         </section>
       </FadeIn>
 
-      {/* Quarta Sessão: Diferenciais / Cards */}
+      {/* Quarta Sessão: Porque escolher a IMPERUNICA? (Lista com 5 itens) */}
       <FadeIn delay={0.25}>
         <section className="pb-24 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-              {/* Card 1 */}
-              <div className="bg-background p-6 rounded-2xl border border-gray-100 hover:shadow-lg transition-all duration-300 flex flex-col items-center text-center group">
-                <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
-                  <Award size={24} className="text-primary group-hover:text-white transition-colors" />
-                </div>
-                <h3 className="font-bold text-foreground text-lg mb-2">Experiência Comprovada</h3>
-                <p className="text-muted text-sm leading-relaxed">Mais de 15 anos de atuação no mercado, com centenas de obras concluídas com sucesso.</p>
-              </div>
+            <div className="max-w-3xl mx-auto text-center mb-12">
+              <h4 className="text-primary font-semibold text-sm uppercase tracking-wider mb-2">Diferenciais</h4>
+              <h2 className="text-3xl font-bold text-foreground">Porque escolher a IMPERUNICA?</h2>
+              <p className="text-muted mt-2">Razões que fazem da IMPERUNICA a parceira ideal para o seu projeto.</p>
+            </div>
 
-              {/* Card 2 */}
-              <div className="bg-background p-6 rounded-2xl border border-gray-100 hover:shadow-lg transition-all duration-300 flex flex-col items-center text-center group">
-                <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
-                  <Users size={24} className="text-primary group-hover:text-white transition-colors" />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+              {[
+                "Mais de 15 anos de experiência.",
+                "Equipa técnica especializada.",
+                "Materiais certificados e de elevada qualidade.",
+                "Soluções personalizadas para cada obra.",
+                "Garantia nos serviços executados."
+              ].map((item, index) => (
+                <div key={index} className="bg-background p-6 rounded-2xl border border-gray-100 hover:shadow-lg transition-all duration-300 flex flex-col items-center text-center group">
+                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center mb-3 group-hover:bg-primary group-hover:text-white transition-colors">
+                    <span className="text-primary group-hover:text-white font-bold text-lg">0{index + 1}</span>
+                  </div>
+                  <p className="text-foreground text-sm font-medium leading-relaxed">{item}</p>
                 </div>
-                <h3 className="font-bold text-foreground text-lg mb-2">Soluções Personalizadas</h3>
-                <p className="text-muted text-sm leading-relaxed">Estudamos cada projeto de forma única, para entregar a melhor solução técnica para a sua necessidade.</p>
-              </div>
-
-              {/* Card 3 */}
-              <div className="bg-background p-6 rounded-2xl border border-gray-100 hover:shadow-lg transition-all duration-300 flex flex-col items-center text-center group">
-                <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
-                  <Gauge size={24} className="text-primary group-hover:text-white transition-colors" />
-                </div>
-                <h3 className="font-bold text-foreground text-lg mb-2">Tecnologia de Última Geração</h3>
-                <p className="text-muted text-sm leading-relaxed">Utilizamos os materiais mais avançados do mercado para garantir durabilidade e eficiência.</p>
-              </div>
-
-              {/* Card 4 */}
-              <div className="bg-background p-6 rounded-2xl border border-gray-100 hover:shadow-lg transition-all duration-300 flex flex-col items-center text-center group">
-                <div className="w-14 h-14 bg-primary/10 rounded-full flex items-center justify-center mb-4 group-hover:bg-primary group-hover:text-white transition-colors">
-                  <ShieldCheck size={24} className="text-primary group-hover:text-white transition-colors" />
-                </div>
-                <h3 className="font-bold text-foreground text-lg mb-2">Garantia de Qualidade</h3>
-                <p className="text-muted text-sm leading-relaxed">Compromisso com a excelência, oferecendo garantia total dos serviços prestados.</p>
-              </div>
+              ))}
             </div>
           </div>
         </section>

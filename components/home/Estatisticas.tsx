@@ -59,8 +59,8 @@ export default function Estatisticas() {
 
     const intervals = [
       animateCounter(15, (v) => setCounters((prev) => ({ ...prev, years: v }))),
-      animateCounter(190, (v) => setCounters((prev) => ({ ...prev, projects: v }))),
-      animateCounter(180, (v) => setCounters((prev) => ({ ...prev, clients: v }))),
+      animateCounter(1000, (v) => setCounters((prev) => ({ ...prev, projects: v }))),
+      animateCounter(1000, (v) => setCounters((prev) => ({ ...prev, clients: v }))),
     ];
 
     return () => intervals.forEach((i) => clearInterval(i));

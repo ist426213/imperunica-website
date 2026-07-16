@@ -222,7 +222,7 @@ export default function ObraDetalhePage() {
             <div className="space-y-6">
               {/* ... resto do conteúdo igual */ }
               <div>
-                <h2 className="text-2xl font-bold text-foreground mb-3">Sobre o projeto</h2>
+                <h2 className="text-2xl font-bold text-foreground mb-3">Serviços executados</h2>
                 <p className="text-muted leading-relaxed">{project.description}</p>
               </div>
               <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 space-y-4">
